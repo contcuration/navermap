@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block content %}
+  {% if db_missing %}
+    <section class="empty-state">
+      <p class="eyebrow">데이터 준비 전</p>
+      <h1>파크골프 데이터베이스가 아직 준비되지 않았습니다.</h1>
+      <p><code>load_csv_to_db()</code> 실행 후 다시 확인해 주세요.</p>
+    </section>
+  {% else %}
+    <section class="hero-card">
+      <p class="eyebrow">{{ course.region }} · {{ course.city }}</p>
+      <h1>{{ course.name }}</h1>
+      <p class="lead">{{ course.address or "정보 없음" }}</p>
+    </section>
+
+    <section class="info-grid">
+      <article class="info-card">
+        <h2>기본 정보</h2>
+        <dl>
+          <div><dt>연락처</dt><dd>{{ course.phone or "정보 없음" }}</dd></div>
+          <div><dt>운영시간</dt><dd>{{ course.hours or "정보 없음" }}</dd></div>
+          <div><dt>홀 수</dt><dd>{{ course.holes or "정보 없음" }}</dd></div>
+        </dl>
+      </article>
+
+      <article class="info-card">
+        <h2>링크</h2>
+        <dl>
+          <div>
+            <dt>홈페이지</dt>
+            <dd>
+              {% if course.homepage %}
+                <a href="{{ course.homepage }}" target="_blank" rel="noreferrer">홈페이지 바로가기</a>
+              {% else %}
+                정보 없음
+              {% endif %}
+            </dd>
+          </div>
+          <div>
+            <dt>원본 출처</dt>
+            <dd>
+              {% if course.source_url %}
+                <a href="{{ course.source_url }}" target="_blank" rel="noreferrer">수집 원본 보기</a>
+              {% else %}
+                정보 없음
+              {% endif %}
+            </dd>
+          </div>
+        </dl>
+      </article>
+    </section>
+  {% endif %}
+{% endblock %}

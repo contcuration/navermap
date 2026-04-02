@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="page-head">
+    <p class="eyebrow">운영 화면</p>
+    <h1>요청 상세</h1>
+    <p class="lead">{{ correction.course_name }}에 대한 정정 요청을 검토합니다.</p>
+  </section>
+
+  <section class="detail-grid">
+    <article class="info-card">
+      <h2>대상 구장</h2>
+      <dl>
+        <div><dt>구장명</dt><dd>{{ correction.course_name }}</dd></div>
+        <div><dt>지역</dt><dd>{{ correction.course_region }} · {{ correction.course_city }}</dd></div>
+        <div><dt>주소</dt><dd>{{ correction.course_address or "정보 없음" }}</dd></div>
+      </dl>
+    </article>
+
+    <article class="info-card">
+      <h2>요청 정보</h2>
+      <dl>
+        <div><dt>요청 유형</dt><dd>{{ correction.request_type }}</dd></div>
+        <div><dt>수정 필드</dt><dd>{{ correction.field_name }}</dd></div>
+        <div><dt>상태</dt><dd><span class="badge" data-status="{{ correction.status }}">{{ correction.status }}</span></dd></div>
+        <div><dt>접수일</dt><dd>{{ correction.created_at }}</dd></div>
+      </dl>
+    </article>
+  </section>
+
+  <section class="comparison-grid">
+    <article class="info-card">
+      <h2>현재 값</h2>
+      <p class="value-block">{{ correction.current_value or "정보 없음" }}</p>
+    </article>
+
+    <article class="info-card">
+      <h2>요청 값</h2>
+      <p class="value-block">{{ correction.requested_value or "정보 없음" }}</p>
+    </article>
+  </section>
+
+  <section class="detail-grid">
+    <article class="info-card">
+      <h2>요청자</h2>
+      <dl>
+        <div><dt>이름</dt><dd>{{ correction.requester_name or "정보 없음" }}</dd></div>
+        <div><dt>연락처</dt><dd>{{ correction.requester_contact or "정보 없음" }}</dd></div>
+        <div><dt>관계</dt><dd>{{ correction.relationship_to_course or "정보 없음" }}</dd></div>
+      </dl>
+    </article>
+
+    <article class="info-card">
+      <h2>근거와 메모</h2>
+      <dl>
+        <div><dt>요청 사유</dt><dd>{{ correction.reason or "정보 없음" }}</dd></div>
+        <div>
+          <dt>증빙 링크</dt>
+          <dd>
+            {% if correction.evidence_url %}
+              <a href="{{ correction.evidence_url }}" target="_blank" rel="noreferrer">증빙 바로가기</a>
+            {% else %}
+              정보 없음
+            {% endif %}
+          </dd>
+        </div>
+        <div><dt>증빙 메모</dt><dd>{{ correction.evidence_note or "정보 없음" }}</dd></div>
+        <div><dt>검토 메모</dt><dd>{{ correction.reviewer_note or "정보 없음" }}</dd></div>
+      </dl>
+    </article>
+  </section>
+{% endblock %}
