@@ -1,6 +1,7 @@
 from fastapi.testclient import TestClient
 
 from app import create_app
+from db import fetch_featured_courses
 
 
 def test_course_list_renders_all_courses(test_db_path):
@@ -55,3 +56,16 @@ def test_course_list_shows_empty_state_when_no_match(test_db_path):
 
     assert response.status_code == 200
     assert "조건에 맞는 파크골프장이 없습니다." in response.text
+
+
+def test_fetch_featured_courses_orders_by_holes_desc(test_db_path):
+    rows = fetch_featured_courses(test_db_path, limit=4)
+
+    assert [row["holes"] for row in rows] == [36, 27, 27, 18]
+    assert rows[0]["name"] == "하남 미사 파크골프장"
+
+
+def test_fetch_featured_courses_respects_limit(test_db_path):
+    rows = fetch_featured_courses(test_db_path, limit=2)
+
+    assert len(rows) == 2

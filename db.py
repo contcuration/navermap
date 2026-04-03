@@ -112,6 +112,31 @@ def fetch_regions(db_path: str | Path) -> list[str]:
         ]
 
 
+def fetch_featured_courses(
+    db_path: str | Path,
+    limit: int = 4,
+) -> list[sqlite3.Row]:
+    with get_connection(db_path) as conn:
+        return conn.execute(
+            """
+            SELECT
+                id,
+                name,
+                region,
+                city,
+                address,
+                holes
+            FROM courses
+            ORDER BY
+                CASE WHEN holes IS NULL THEN 1 ELSE 0 END,
+                holes DESC,
+                name COLLATE NOCASE ASC
+            LIMIT ?
+            """,
+            (limit,),
+        ).fetchall()
+
+
 def fetch_correction_filter_options(db_path: str | Path) -> dict[str, list[str]]:
     with get_connection(db_path) as conn:
         request_types = [

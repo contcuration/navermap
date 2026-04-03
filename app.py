@@ -18,6 +18,7 @@ from db import (
     fetch_correction_requests,
     fetch_course,
     fetch_courses,
+    fetch_featured_courses,
     fetch_regions,
     update_correction_request_status,
 )
@@ -51,28 +52,72 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
                 context={
                     "page_title": "파크골프장 찾기",
                     "courses": [],
+                    "featured_courses": [],
+                    "quick_links": [
+                        {
+                            "label": "서울 인기",
+                            "href": "/courses?region=서울",
+                            "description": "서울 지역 코스 보기",
+                        },
+                        {
+                            "label": "경기 추천",
+                            "href": "/courses?region=경기",
+                            "description": "경기 지역 코스 보기",
+                        },
+                        {
+                            "label": "홀 수 많은 코스",
+                            "href": "/courses?sort=holes_desc",
+                            "description": "홀 수 기준 정렬",
+                        },
+                    ],
                     "regions": [],
                     "filters": {"region": region, "q": q, "sort": normalized_sort},
+                    "result_count": 0,
                     "db_missing": True,
                 },
             )
+
+        quick_links = [
+            {
+                "label": "서울 인기",
+                "href": "/courses?region=서울",
+                "description": "서울 지역 코스 보기",
+            },
+            {
+                "label": "경기 추천",
+                "href": "/courses?region=경기",
+                "description": "경기 지역 코스 보기",
+            },
+            {
+                "label": "홀 수 많은 코스",
+                "href": "/courses?sort=holes_desc",
+                "description": "홀 수 기준 정렬",
+            },
+        ]
+        courses = [
+            dict(row)
+            for row in fetch_courses(
+                app.state.db_path,
+                region=region,
+                query=q,
+                sort=normalized_sort,
+            )
+        ]
+        featured_courses = [
+            dict(row) for row in fetch_featured_courses(app.state.db_path)
+        ]
 
         return templates.TemplateResponse(
             request=request,
             name="course_list.html",
             context={
                 "page_title": "파크골프장 찾기",
-                "courses": [
-                    dict(row)
-                    for row in fetch_courses(
-                        app.state.db_path,
-                        region=region,
-                        query=q,
-                        sort=normalized_sort,
-                    )
-                ],
+                "courses": courses,
+                "featured_courses": featured_courses,
+                "quick_links": quick_links,
                 "regions": fetch_regions(app.state.db_path),
                 "filters": {"region": region, "q": q, "sort": normalized_sort},
+                "result_count": len(courses),
                 "db_missing": False,
             },
         )
