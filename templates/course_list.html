@@ -1,21 +1,45 @@
 {% extends "base.html" %}
 
-{% block content %}
-  <section class="page-head">
-    <p class="eyebrow">공개 화면</p>
-    <h1>파크골프장 찾기</h1>
-    <p class="lead">지역, 이름 검색, 정렬 조건으로 원하는 구장을 빠르게 찾을 수 있습니다.</p>
-  </section>
+{% block body_class %}page-courses{% endblock %}
 
+{% block content %}
   {% if db_missing %}
-    <section class="empty-state">
-      <p class="eyebrow">데이터 준비 전</p>
-      <h2>파크골프 데이터베이스가 아직 준비되지 않았습니다.</h2>
+    <section class="fo-hero fo-hero-empty">
+      <p class="eyebrow">공개 화면</p>
+      <h1>파크골프 데이터를 준비하는 중입니다.</h1>
+      <p class="lead">추천 구장과 탐색 화면을 이곳에서 바로 볼 수 있습니다.</p>
       <p><code>load_csv_to_db()</code> 실행 후 다시 확인해 주세요.</p>
     </section>
   {% else %}
-    <section class="filter-card">
-      <form class="filter-form" method="get" action="/courses">
+    <section class="fo-hero">
+      <div class="fo-hero-copy">
+        <p class="fo-chip">오늘 추천</p>
+        <h1>도심부터 강변까지 한 번에 찾기</h1>
+        <p class="lead">가볍게 둘러보다가 바로 원하는 파크골프장 상세로 이어지는 공개 탐색 화면입니다.</p>
+        <a class="fo-cta" href="#course-search">지금 둘러보기</a>
+      </div>
+      <div class="fo-hero-glow"></div>
+    </section>
+
+    <section class="fo-quick-links" aria-label="빠른 추천">
+      {% for link in quick_links %}
+        <a class="fo-quick-link" href="{{ link.href }}">
+          <strong>{{ link.label }}</strong>
+          <span>{{ link.description }}</span>
+        </a>
+      {% endfor %}
+    </section>
+
+    <section class="fo-search-panel" id="course-search">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">탐색 시작</p>
+          <h2>빠른 탐색</h2>
+        </div>
+        <p class="lead">지역, 이름, 정렬을 한 화면에서 바로 조합합니다.</p>
+      </div>
+
+      <form class="filter-form fo-search-form" method="get" action="/courses">
         <label>
           <span>지역</span>
           <select name="region">
@@ -47,24 +71,60 @@
       </form>
     </section>
 
-    {% if courses %}
-      <section class="course-list-grid">
+    <section class="fo-featured">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">추천 코스</p>
+          <h2>지금 많이 보는 구장</h2>
+        </div>
+        <p class="lead">홀 수와 공개 데이터 기준으로 먼저 둘러볼 대표 구장입니다.</p>
+      </div>
+
+      <div class="fo-featured-row">
+        {% for course in featured_courses %}
+          <article class="fo-featured-card">
+            <div class="fo-featured-media"></div>
+            <div class="fo-featured-body">
+              <p class="fo-meta">{{ course.region }}{% if course.city %} · {{ course.city }}{% endif %}</p>
+              <h3>{{ course.name }}</h3>
+              <p class="fo-hole-badge">홀 수 {{ course.holes or "정보 없음" }}</p>
+              <a class="course-link" href="/courses/{{ course.id }}">상세 보기</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="fo-results">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">실제 결과</p>
+          <h2>검색 결과</h2>
+        </div>
+        <p class="lead">현재 조건에 맞는 코스 {{ result_count }}개</p>
+      </div>
+
+      {% if courses %}
+        <div class="course-list-grid course-list-grid-redesigned">
         {% for course in courses %}
-          <article class="course-card">
-            <p class="eyebrow">{{ course.region }}{% if course.city %} · {{ course.city }}{% endif %}</p>
-            <h2>{{ course.name }}</h2>
+          <article class="course-card course-card-redesigned">
+            <div class="course-card-top">
+              <p class="eyebrow">{{ course.region }}{% if course.city %} · {{ course.city }}{% endif %}</p>
+              <span class="fo-hole-badge">홀 수 {{ course.holes or "정보 없음" }}</span>
+            </div>
+            <h3>{{ course.name }}</h3>
             <p class="course-address">{{ course.address or "정보 없음" }}</p>
-            <p class="course-meta">홀 수 {{ course.holes or "정보 없음" }}</p>
             <a class="course-link" href="/courses/{{ course.id }}">상세 보기</a>
           </article>
         {% endfor %}
-      </section>
-    {% else %}
-      <section class="empty-state">
-        <p class="eyebrow">검색 결과</p>
-        <h2>조건에 맞는 파크골프장이 없습니다.</h2>
-        <p>지역, 검색어, 정렬 조건을 다시 조정해 보세요.</p>
-      </section>
-    {% endif %}
+        </div>
+      {% else %}
+        <section class="empty-state fo-empty-state">
+          <p class="eyebrow">검색 결과</p>
+          <h2>조건에 맞는 파크골프장이 없습니다.</h2>
+          <p>다른 지역이나 검색어로 다시 찾아보세요.</p>
+        </section>
+      {% endif %}
+    </section>
   {% endif %}
 {% endblock %}
