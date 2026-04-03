@@ -120,12 +120,15 @@ C:\Users\L\.config\superpowers\worktrees\navermap\codex\parkgolf-pages\.venv\Scr
 - 운영 요청 상세: `http://127.0.0.1:8000/admin/corrections/1`
 
 ### 5. 목록/검색 사용법
+- `/courses`는 추천 구장, 빠른 탐색, 검색 결과가 함께 보이는 공개 진입 화면입니다.
+- 상단 추천 칩으로 `서울`, `경기`, `홀 수 많은 코스`를 바로 탐색할 수 있습니다.
 - `region`으로 지역을 선택할 수 있습니다.
 - `q`로 파크골프장 이름을 검색할 수 있습니다.
 - `sort=name_asc|region_asc|holes_desc`로 정렬할 수 있습니다.
 
 예시:
 - `http://127.0.0.1:8000/courses?region=서울`
+- `http://127.0.0.1:8000/courses?region=경기`
 - `http://127.0.0.1:8000/courses?q=탄천`
 - `http://127.0.0.1:8000/courses?region=부산&q=해운대&sort=holes_desc`
 
