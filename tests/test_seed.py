@@ -31,3 +31,18 @@ def test_initialize_database_is_idempotent(test_db_path):
     assert len(rows) == 4
     assert rows[0]["field_name"] == "phone"
     assert rows[0]["requested_value"] == "02-1234-5678"
+
+
+def test_initialize_database_creates_correction_request_logs_table(test_db_path):
+    initialize_database(test_db_path)
+
+    with get_connection(test_db_path) as conn:
+        row = conn.execute(
+            """
+            SELECT name
+            FROM sqlite_master
+            WHERE type = 'table' AND name = 'correction_request_logs'
+            """
+        ).fetchone()
+
+    assert row["name"] == "correction_request_logs"

@@ -25,6 +25,17 @@ CREATE TABLE IF NOT EXISTS correction_requests (
 )
 """
 
+CREATE_CORRECTION_REQUEST_LOGS_SQL = """
+CREATE TABLE IF NOT EXISTS correction_request_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    correction_request_id INTEGER NOT NULL,
+    old_status TEXT,
+    new_status TEXT NOT NULL,
+    reviewer_note TEXT,
+    changed_at TEXT DEFAULT (datetime('now','localtime'))
+)
+"""
+
 
 SAMPLE_REQUESTS = [
     {
@@ -95,6 +106,7 @@ def initialize_database(db_path: str | Path) -> int:
 
     with get_connection(db_path) as conn:
         conn.execute(CREATE_CORRECTION_REQUESTS_SQL)
+        conn.execute(CREATE_CORRECTION_REQUEST_LOGS_SQL)
         course_rows = conn.execute(
             "SELECT id FROM courses ORDER BY id LIMIT 4"
         ).fetchall()

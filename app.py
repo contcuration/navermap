@@ -2,17 +2,24 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse
+from fastapi import FastAPI, Form, HTTPException, Request
+from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from db import (
+    ALLOWED_CORRECTION_STATUSES,
+    ALLOWED_COURSE_SORTS,
     DB_PATH,
     database_exists,
+    fetch_correction_filter_options,
     fetch_correction_request,
+    fetch_correction_request_logs,
     fetch_correction_requests,
     fetch_course,
+    fetch_courses,
+    fetch_regions,
+    update_correction_request_status,
 )
 from seed import initialize_database
 
@@ -27,6 +34,48 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
 
     if database_exists(app.state.db_path):
         initialize_database(app.state.db_path)
+
+    @app.get("/courses", response_class=HTMLResponse)
+    def course_list(
+        request: Request,
+        region: str = "",
+        q: str = "",
+        sort: str = "name_asc",
+    ):
+        normalized_sort = sort if sort in ALLOWED_COURSE_SORTS else "name_asc"
+
+        if not database_exists(app.state.db_path):
+            return templates.TemplateResponse(
+                request=request,
+                name="course_list.html",
+                context={
+                    "page_title": "파크골프장 찾기",
+                    "courses": [],
+                    "regions": [],
+                    "filters": {"region": region, "q": q, "sort": normalized_sort},
+                    "db_missing": True,
+                },
+            )
+
+        return templates.TemplateResponse(
+            request=request,
+            name="course_list.html",
+            context={
+                "page_title": "파크골프장 찾기",
+                "courses": [
+                    dict(row)
+                    for row in fetch_courses(
+                        app.state.db_path,
+                        region=region,
+                        query=q,
+                        sort=normalized_sort,
+                    )
+                ],
+                "regions": fetch_regions(app.state.db_path),
+                "filters": {"region": region, "q": q, "sort": normalized_sort},
+                "db_missing": False,
+            },
+        )
 
     @app.get("/courses/{course_id}", response_class=HTMLResponse)
     def course_detail(request: Request, course_id: int):
@@ -56,13 +105,26 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         )
 
     @app.get("/admin/corrections", response_class=HTMLResponse)
-    def admin_corrections(request: Request):
+    def admin_corrections(
+        request: Request,
+        status: str = "",
+        request_type: str = "",
+        field_name: str = "",
+    ):
         requests_data = []
+        options = {"statuses": [], "request_types": [], "field_names": []}
 
         if database_exists(app.state.db_path):
             requests_data = [
-                dict(row) for row in fetch_correction_requests(app.state.db_path)
+                dict(row)
+                for row in fetch_correction_requests(
+                    app.state.db_path,
+                    status=status,
+                    request_type=request_type,
+                    field_name=field_name,
+                )
             ]
+            options = fetch_correction_filter_options(app.state.db_path)
 
         return templates.TemplateResponse(
             request=request,
@@ -70,6 +132,12 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             context={
                 "page_title": "정정 요청 목록",
                 "requests": requests_data,
+                "filter_options": options,
+                "filters": {
+                    "status": status,
+                    "request_type": request_type,
+                    "field_name": field_name,
+                },
             },
         )
 
@@ -88,7 +156,35 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             context={
                 "page_title": f"정정 요청 #{correction['id']}",
                 "correction": dict(correction),
+                "status_options": ALLOWED_CORRECTION_STATUSES,
+                "history_rows": [
+                    dict(row)
+                    for row in fetch_correction_request_logs(app.state.db_path, request_id)
+                ],
             },
+        )
+
+    @app.post("/admin/corrections/{request_id}/status")
+    def admin_correction_status_update(
+        request_id: int,
+        status: str = Form(...),
+        reviewer_note: str = Form(""),
+    ):
+        if status not in ALLOWED_CORRECTION_STATUSES:
+            raise HTTPException(status_code=400, detail="Invalid correction status")
+
+        previous = update_correction_request_status(
+            app.state.db_path,
+            request_id=request_id,
+            new_status=status,
+            reviewer_note=reviewer_note.strip(),
+        )
+        if previous is None:
+            raise HTTPException(status_code=404, detail="Correction request not found")
+
+        return RedirectResponse(
+            url=f"/admin/corrections/{request_id}",
+            status_code=303,
         )
 
     return app

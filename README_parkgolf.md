@@ -114,6 +114,24 @@ C:\Users\L\.config\superpowers\worktrees\navermap\codex\parkgolf-pages\.venv\Scr
 ```
 
 ### 4. 확인 URL
+- 공개 목록: `http://127.0.0.1:8000/courses`
 - 공개 상세: `http://127.0.0.1:8000/courses/1`
 - 운영 요청 목록: `http://127.0.0.1:8000/admin/corrections`
 - 운영 요청 상세: `http://127.0.0.1:8000/admin/corrections/1`
+
+### 5. 목록/검색 사용법
+- `region`으로 지역을 선택할 수 있습니다.
+- `q`로 파크골프장 이름을 검색할 수 있습니다.
+- `sort=name_asc|region_asc|holes_desc`로 정렬할 수 있습니다.
+
+예시:
+- `http://127.0.0.1:8000/courses?region=서울`
+- `http://127.0.0.1:8000/courses?q=탄천`
+- `http://127.0.0.1:8000/courses?region=부산&q=해운대&sort=holes_desc`
+
+### 6. 운영자 상태 관리
+- 운영 요청 목록 페이지에서 `상태`, `요청 유형`, `수정 필드`로 필터링할 수 있습니다.
+- 운영 요청 상세 페이지에서 상태를 변경할 수 있습니다.
+- 처리 메모를 저장할 수 있습니다.
+- 상태 변경 이력은 상세 페이지 하단에서 확인할 수 있습니다.
+- 이번 단계에서는 승인된 내용을 `courses` 테이블에 자동 반영하지 않습니다.

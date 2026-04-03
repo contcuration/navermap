@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="page-head">
+    <p class="eyebrow">공개 화면</p>
+    <h1>파크골프장 찾기</h1>
+    <p class="lead">지역, 이름 검색, 정렬 조건으로 원하는 구장을 빠르게 찾을 수 있습니다.</p>
+  </section>
+
+  {% if db_missing %}
+    <section class="empty-state">
+      <p class="eyebrow">데이터 준비 전</p>
+      <h2>파크골프 데이터베이스가 아직 준비되지 않았습니다.</h2>
+      <p><code>load_csv_to_db()</code> 실행 후 다시 확인해 주세요.</p>
+    </section>
+  {% else %}
+    <section class="filter-card">
+      <form class="filter-form" method="get" action="/courses">
+        <label>
+          <span>지역</span>
+          <select name="region">
+            <option value="">전체 지역</option>
+            {% for region_name in regions %}
+              <option value="{{ region_name }}" {% if filters.region == region_name %}selected{% endif %}>{{ region_name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <label>
+          <span>이름 검색</span>
+          <input type="text" name="q" value="{{ filters.q }}" placeholder="예: 탄천">
+        </label>
+
+        <label>
+          <span>정렬</span>
+          <select name="sort">
+            <option value="name_asc" {% if filters.sort == "name_asc" %}selected{% endif %}>이름순</option>
+            <option value="region_asc" {% if filters.sort == "region_asc" %}selected{% endif %}>지역순</option>
+            <option value="holes_desc" {% if filters.sort == "holes_desc" %}selected{% endif %}>홀 수 많은 순</option>
+          </select>
+        </label>
+
+        <div class="filter-actions">
+          <button type="submit">검색</button>
+          <a href="/courses">초기화</a>
+        </div>
+      </form>
+    </section>
+
+    {% if courses %}
+      <section class="course-list-grid">
+        {% for course in courses %}
+          <article class="course-card">
+            <p class="eyebrow">{{ course.region }}{% if course.city %} · {{ course.city }}{% endif %}</p>
+            <h2>{{ course.name }}</h2>
+            <p class="course-address">{{ course.address or "정보 없음" }}</p>
+            <p class="course-meta">홀 수 {{ course.holes or "정보 없음" }}</p>
+            <a class="course-link" href="/courses/{{ course.id }}">상세 보기</a>
+          </article>
+        {% endfor %}
+      </section>
+    {% else %}
+      <section class="empty-state">
+        <p class="eyebrow">검색 결과</p>
+        <h2>조건에 맞는 파크골프장이 없습니다.</h2>
+        <p>지역, 검색어, 정렬 조건을 다시 조정해 보세요.</p>
+      </section>
+    {% endif %}
+  {% endif %}
+{% endblock %}
