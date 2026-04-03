@@ -1,0 +1,9 @@
+beautifulsoup4
+fastapi
+httpx
+jinja2
+pandas
+python-multipart
+pytest
+requests
+uvicorn[standard]

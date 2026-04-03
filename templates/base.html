@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ page_title }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/site.css') }}">
+  </head>
+  <body class="{% block body_class %}{% endblock %}">
+    <header class="site-header">
+      <div class="shell header-row">
+        <a class="brand brand-public" href="/courses">Park Golf</a>
+        <nav class="site-nav">
+          <a class="site-nav-link is-primary" href="/courses">공개 목록</a>
+          <a class="site-nav-link is-secondary" href="/admin/corrections">운영 요청</a>
+        </nav>
+      </div>
+    </header>
+    <main class="shell">
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>

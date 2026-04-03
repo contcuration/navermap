@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="page-head">
+    <p class="eyebrow">운영 화면</p>
+    <h1>요청 상세</h1>
+    <p class="lead">{{ correction.course_name }}에 대한 정정 요청을 검토합니다.</p>
+  </section>
+
+  <section class="detail-grid">
+    <article class="info-card">
+      <h2>대상 구장</h2>
+      <dl>
+        <div><dt>구장명</dt><dd>{{ correction.course_name }}</dd></div>
+        <div><dt>지역</dt><dd>{{ correction.course_region }} · {{ correction.course_city }}</dd></div>
+        <div><dt>주소</dt><dd>{{ correction.course_address or "정보 없음" }}</dd></div>
+      </dl>
+    </article>
+
+    <article class="info-card">
+      <h2>요청 정보</h2>
+      <dl>
+        <div><dt>요청 유형</dt><dd>{{ correction.request_type }}</dd></div>
+        <div><dt>수정 필드</dt><dd>{{ correction.field_name }}</dd></div>
+        <div><dt>상태</dt><dd><span class="badge" data-status="{{ correction.status }}">{{ correction.status }}</span></dd></div>
+        <div><dt>접수일</dt><dd>{{ correction.created_at }}</dd></div>
+      </dl>
+    </article>
+  </section>
+
+  <section class="comparison-grid">
+    <article class="info-card">
+      <h2>현재 값</h2>
+      <p class="value-block">{{ correction.current_value or "정보 없음" }}</p>
+    </article>
+
+    <article class="info-card">
+      <h2>요청 값</h2>
+      <p class="value-block">{{ correction.requested_value or "정보 없음" }}</p>
+    </article>
+  </section>
+
+  <section class="detail-grid">
+    <article class="info-card">
+      <h2>요청자</h2>
+      <dl>
+        <div><dt>이름</dt><dd>{{ correction.requester_name or "정보 없음" }}</dd></div>
+        <div><dt>연락처</dt><dd>{{ correction.requester_contact or "정보 없음" }}</dd></div>
+        <div><dt>관계</dt><dd>{{ correction.relationship_to_course or "정보 없음" }}</dd></div>
+      </dl>
+    </article>
+
+    <article class="info-card">
+      <h2>처리</h2>
+      <form class="status-form" method="post" action="/admin/corrections/{{ correction.id }}/status">
+        <label>
+          <span>상태</span>
+          <select name="status">
+            {% for value in status_options %}
+              <option value="{{ value }}" {% if correction.status == value %}selected{% endif %}>{{ value }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>
+          <span>처리 메모</span>
+          <textarea name="reviewer_note" rows="4" placeholder="예: 공식 홈페이지 공지 확인 완료">{{ correction.reviewer_note or "" }}</textarea>
+        </label>
+        <button type="submit">상태 저장</button>
+      </form>
+    </article>
+  </section>
+
+  <section class="detail-grid">
+    <article class="info-card">
+      <h2>근거와 메모</h2>
+      <dl>
+        <div><dt>요청 사유</dt><dd>{{ correction.reason or "정보 없음" }}</dd></div>
+        <div>
+          <dt>증빙 링크</dt>
+          <dd>
+            {% if correction.evidence_url %}
+              <a href="{{ correction.evidence_url }}" target="_blank" rel="noreferrer">증빙 바로가기</a>
+            {% else %}
+              정보 없음
+            {% endif %}
+          </dd>
+        </div>
+        <div><dt>증빙 메모</dt><dd>{{ correction.evidence_note or "정보 없음" }}</dd></div>
+        <div><dt>검토 메모</dt><dd>{{ correction.reviewer_note or "정보 없음" }}</dd></div>
+      </dl>
+    </article>
+
+    <article class="info-card history-card">
+      <h2>상태 변경 이력</h2>
+      {% if history_rows %}
+        <ul class="history-list">
+          {% for item in history_rows %}
+            <li>
+              <strong>{{ item.old_status or "없음" }} → {{ item.new_status }}</strong>
+              <span>{{ item.changed_at }}</span>
+              <p>{{ item.reviewer_note or "메모 없음" }}</p>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>아직 상태 변경 이력이 없습니다.</p>
+      {% endif %}
+    </article>
+  </section>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="page-head">
+    <p class="eyebrow">운영 화면</p>
+    <h1>정정 요청 목록</h1>
+    <p class="lead">점주와 사용자가 보낸 요청을 조건별로 좁혀 확인합니다.</p>
+  </section>
+
+  <section class="filter-card">
+    <form class="filter-form" method="get" action="/admin/corrections">
+      <label>
+        <span>상태</span>
+        <select name="status">
+          <option value="">전체 상태</option>
+          {% for value in filter_options.statuses %}
+            <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ value }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label>
+        <span>요청 유형</span>
+        <select name="request_type">
+          <option value="">전체 유형</option>
+          {% for value in filter_options.request_types %}
+            <option value="{{ value }}" {% if filters.request_type == value %}selected{% endif %}>{{ value }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label>
+        <span>수정 필드</span>
+        <select name="field_name">
+          <option value="">전체 필드</option>
+          {% for value in filter_options.field_names %}
+            <option value="{{ value }}" {% if filters.field_name == value %}selected{% endif %}>{{ value }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <div class="filter-actions">
+        <button type="submit">필터 적용</button>
+        <a href="/admin/corrections">초기화</a>
+      </div>
+    </form>
+  </section>
+
+  {% if requests %}
+    <section class="table-card">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>접수일</th>
+            <th>구장명</th>
+            <th>요청 유형</th>
+            <th>필드</th>
+            <th>상태</th>
+            <th>연락처</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in requests %}
+            <tr>
+              <td><a href="/admin/corrections/{{ item.id }}">#{{ item.id }}</a></td>
+              <td>{{ item.created_at }}</td>
+              <td>{{ item.course_name }}</td>
+              <td>{{ item.request_type }}</td>
+              <td>{{ item.field_name }}</td>
+              <td><span class="badge" data-status="{{ item.status }}">{{ item.status }}</span></td>
+              <td>{{ item.requester_contact or "정보 없음" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  {% else %}
+    <section class="empty-state">
+      <p class="eyebrow">운영 화면</p>
+      <h2>조건에 맞는 정정 요청이 없습니다.</h2>
+      <p>상태, 요청 유형, 수정 필드를 다시 조정해 보세요.</p>
+    </section>
+  {% endif %}
+{% endblock %}
